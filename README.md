@@ -1,4 +1,4 @@
-# Zen Claude
+# ClaudeSide
 
 Claude in the sidebar of the [Zen browser](https://zen-browser.app). It reads the page you are looking at, answers questions about it, and clicks and fills in forms after you approve.
 
@@ -84,12 +84,12 @@ It copies three small files to `%USERPROFILE%\.zen-claude` and adds one entry fo
 
 ### Step 6: Add the extension to Zen
 
-First download **`zen-claude.xpi`** from [Releases](../../releases/latest): right-click it and choose **Save Link As…**. Then choose one of two ways.
+First download **`claudeside.xpi`** from [Releases](../../releases/latest): right-click it and choose **Save Link As…**. Then choose one of two ways.
 
 **To try it out** (it is gone when Zen closes):
 
 1. Type `about:debugging#/runtime/this-firefox` in Zen's address bar and press **Enter**.
-2. Choose **Load Temporary Add-on…** and pick `zen-claude.xpi`.
+2. Choose **Load Temporary Add-on…** and pick `claudeside.xpi`.
 
 **To keep it:** the file is not signed by Mozilla yet, so Zen refuses it by default.
 
@@ -97,7 +97,7 @@ First download **`zen-claude.xpi`** from [Releases](../../releases/latest): righ
 
 1. Type `about:config` in the address bar, press **Enter**, and accept the warning.
 2. Search for `xpinstall.signatures.required` and double-click it, so that it says `false`.
-3. Press **Ctrl+O**, pick `zen-claude.xpi`, and choose **Add**.
+3. Press **Ctrl+O**, pick `claudeside.xpi`, and choose **Add**.
 4. Close Zen completely and open it again.
 
 ### Start using it
@@ -173,7 +173,7 @@ Found a security problem? Please report it privately under **Security → Report
 There is no build step for the code; `src/` is the extension.
 
 ```powershell
-python build.py      # packs src/ into zen-claude.xpi
+python build.py      # packs src/ into claudeside.xpi
 python test_zen.py   # end-to-end test in a real Zen, with a throwaway profile and a fake Claude (free)
 ```
 

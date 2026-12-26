@@ -1,4 +1,4 @@
-// Bridge between the Zen Claude sidebar (native messaging on stdin/stdout) and the Claude Code CLI,
+// Bridge between the ClaudeSide sidebar (native messaging on stdin/stdout) and the Claude Code CLI,
 // which runs on the user's own subscription. Of its own tools Claude Code gets only WebSearch. The rest are the
 // browser tools below, served over a local MCP endpoint and carried out by the sidebar, which asks for approval.
 import { spawn, execFileSync } from "node:child_process";

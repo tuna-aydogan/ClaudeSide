@@ -1,4 +1,4 @@
-/* Zen Claude: the sidebar's title bar in the panel's colours, only while the Claude panel is open. */
+/* ClaudeSide: the sidebar's title bar in the panel's colours, only while the Claude panel is open. */
 #sidebar-box[sidebarcommand="zen-claude_local-sidebar-action"] {
   background-color: light-dark(#faf9f5, #262624) !important;
   color: light-dark(#141413, #faf9f5) !important;

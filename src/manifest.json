@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Zen Claude",
-  "version": "0.13.0",
+  "name": "ClaudeSide",
+  "version": "0.13.1",
   "description": "Claude in the sidebar: reads the page, and clicks and fills in forms with your approval. Unofficial.",
   "browser_specific_settings": {
     "gecko": {

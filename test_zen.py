@@ -463,7 +463,7 @@ Son: https://ornek.test/b."""
         items = m.js("""const nap = t => new Promise(r => setTimeout(r, t)), menu = document.getElementById('contentAreaContextMenu');
           for (let i = 0; i < 40 && menu.state !== 'open'; i++) await nap(100);
           SidebarController.hide(); await nap(500);
-          const mine = [...menu.querySelectorAll('menu')].find(e => e.label === 'Zen Claude'); mine.menupopup.openPopup(); await nap(500);
+          const mine = [...menu.querySelectorAll('menu')].find(e => e.label === 'ClaudeSide'); mine.menupopup.openPopup(); await nap(500);
           const labels = [...mine.querySelectorAll('menuitem')].map(i => i.label);
           mine.menupopup.activateItem([...mine.querySelectorAll('menuitem')][0]); await nap(1500);
           return [labels, SidebarController.isOpen, SidebarController.currentID];""", chrome=True)

@@ -7,7 +7,7 @@ where claude >nul 2>nul || (echo Claude Code is missing. Install it with:  winge
 if not exist "%TARGET%" mkdir "%TARGET%"
 for %%F in (host.mjs host.bat zen_claude.json) do copy /y "%~dp0host\%%F" "%TARGET%\" >nul || goto failed
 reg add "HKCU\Software\Mozilla\NativeMessagingHosts\zen_claude" /ve /d "%TARGET%\zen_claude.json" /f >nul || goto failed
-echo The helper is installed in %TARGET%. Now add zen-claude.xpi to Zen, as the README describes.
+echo The helper is installed in %TARGET%. Now add claudeside.xpi to Zen, as the README describes.
 if not defined ZEN_CLAUDE_QUIET pause
 exit /b 0
 :failed

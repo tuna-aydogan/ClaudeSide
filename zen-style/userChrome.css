@@ -1,0 +1,22 @@
+/* Zen Claude: the sidebar's title bar in the panel's colours, only while the Claude panel is open. */
+#sidebar-box[sidebarcommand="zen-claude_local-sidebar-action"] {
+  background-color: light-dark(#faf9f5, #262624) !important;
+  color: light-dark(#141413, #faf9f5) !important;
+
+  & #sidebar-header {
+    background-color: light-dark(#faf9f5, #262624) !important;
+    color: inherit !important;
+    border-bottom: 0 !important;
+  }
+  & #sidebar-title {
+    color: inherit !important;
+    font: 500 19px/1.2 ui-serif, Georgia, "Times New Roman", serif !important;
+  }
+  & #sidebar-icon {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  & #sidebar-switcher-target {
+    border-radius: 10px !important;
+  }
+}

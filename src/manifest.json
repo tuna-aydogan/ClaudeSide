@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Zen Claude",
+  "version": "0.13.0",
+  "description": "Claude in the sidebar: reads the page, and clicks and fills in forms with your approval. Unofficial.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "zen-claude@local",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["websiteContent"] }
+    }
+  },
+  "permissions": ["nativeMessaging", "storage", "menus", "notifications", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "scripts": ["i18n.js", "background.js"] },
+  "action": { "default_title": "Claude", "default_icon": "icon.svg", "default_area": "navbar" },
+  "icons": { "48": "icon.svg" },
+  "sidebar_action": {
+    "default_title": "Claude",
+    "default_panel": "panel.html",
+    "default_icon": "icon.svg",
+    "open_at_install": true
+  },
+  "commands": {
+    "_execute_sidebar_action": { "suggested_key": { "default": "Alt+Shift+C" } }
+  }
+}

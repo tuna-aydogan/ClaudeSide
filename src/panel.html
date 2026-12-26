@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<title>Claude</title>
+<link rel="stylesheet" href="panel.css">
+<header>
+  <select id="model" data-title="modelHint">
+    <option value="" data-t="modelAuto"></option>
+    <option value="opus">Opus</option>
+    <option value="sonnet">Sonnet</option>
+    <option value="haiku">Haiku</option>
+  </select>
+  <button id="settings" type="button" popovertarget="settingsBox" data-title="settings">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h7M15 6.5h1.5M3.5 13.5H5M9.5 13.5h7"/><circle cx="12.7" cy="6.5" r="2"/><circle cx="7.3" cy="13.5" r="2"/></svg>
+  </button>
+  <button id="past" type="button" data-title="history">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>
+  </button>
+  <button id="new" type="button" data-title="newChat">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+  </button>
+</header>
+<main id="log" role="log" aria-live="polite"></main>
+<p id="working" data-t="working" hidden></p>
+<div id="ask" role="alertdialog" aria-labelledby="askTitle" aria-describedby="askText" hidden>
+  <strong id="askTitle"></strong>
+  <p id="askText"></p>
+  <button id="yes" type="button" data-t="yes"></button>
+  <button id="no" type="button" data-t="no"></button>
+</div>
+<dialog id="history" aria-labelledby="historyTitle">
+  <strong id="historyTitle" data-t="history"></strong>
+  <p id="none" data-t="noChats"></p>
+  <ul id="chats"></ul>
+  <form method="dialog"><button data-t="close"></button></form>
+</dialog>
+<div id="voice" hidden>
+  <span id="voiceState" role="status"></span>
+</div>
+<form id="form">
+  <div id="chips"></div>
+  <textarea id="input" rows="2" required></textarea>
+  <input id="file" type="file" multiple hidden>
+  <button id="attach" type="button" data-title="attach">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 9.5l-5.6 5.6a3.4 3.4 0 0 1-4.8-4.8l6-6a2.3 2.3 0 0 1 3.2 3.2l-5.9 5.9a1.1 1.1 0 0 1-1.6-1.6l5.2-5.2"/></svg>
+  </button>
+  <label id="autoLabel"><input id="auto" type="checkbox"> <span data-t="auto"></span></label>
+  <div id="right">
+    <button id="mic" type="button">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="3" width="5" height="9" rx="2.5"/><path d="M4.5 10a5.5 5.5 0 0 0 11 0M10 15.5V18"/></svg>
+    </button>
+    <button id="usage" type="button" popovertarget="usageBox">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle id="ring" cx="10" cy="10" r="7" pathLength="100" transform="rotate(-90 10 10)"/></svg>
+    </button>
+    <button id="send" data-title="send">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>
+    </button>
+    <button id="stop" type="button" data-title="stop" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="6" width="8" height="8" rx="1.5"/></svg>
+    </button>
+  </div>
+</form>
+<div id="usageBox" popover>
+  <header><span data-t="limits"></span> <a href="https://claude.ai/settings/usage" target="_blank" rel="noreferrer" data-t="seeAll"></a></header>
+  <div id="limits"></div>
+  <p id="noLimits" data-t="noLimits"></p>
+</div>
+<div id="settingsBox" popover>
+  <label><span data-t="language"></span> <select id="language"></select></label>
+  <label><span data-t="sound"></span> <input id="volume" type="range" min="0" max="100" step="10" value="50"></label>
+</div>
+<footer data-t="footer"></footer>
+<script src="i18n.js"></script>
+<script src="markdown.js"></script>
+<script src="panel.js"></script>
+</html>

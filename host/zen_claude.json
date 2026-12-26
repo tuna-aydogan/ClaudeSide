@@ -1,0 +1,7 @@
+{
+  "name": "zen_claude",
+  "description": "Zen Claude sidebar to Claude Code bridge",
+  "path": "host.bat",
+  "type": "stdio",
+  "allowed_extensions": ["zen-claude@local"]
+}

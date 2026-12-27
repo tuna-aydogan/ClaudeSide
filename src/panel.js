@@ -583,7 +583,7 @@ function runTask(message) {
   return new Promise((resolve) => {
     abort.finish = resolve;
     port ??= connect();
-    port.postMessage({ type: "task", model: $("model").value, session: chat.id, ...message });
+    port.postMessage({ type: "task", model: $("model").value, effort: $("effort").value, session: chat.id, ...message });
   });
 }
 
@@ -592,6 +592,7 @@ function runTask(message) {
 let chips = []; // what goes with the next message: { file } or { quote }
 
 function showChips() {
+  $("input").required = !chips.length; // a picture may go without words
   $("chips").replaceChildren(...chips.map((chip) => {
     const div = document.createElement("div");
     const name = chip.quote ? `“${chip.quote.slice(0, 80)}”` : chip.file.name;
@@ -759,7 +760,7 @@ function setBusy(busy) {
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("input").value.trim();
-  if (!text || abort) return;
+  if ((!text && !chips.length) || abort) return;
   const mine = chat, sent = chips;
   const task = (abort = new AbortController());
   setBusy(true);
@@ -777,7 +778,7 @@ $("form").addEventListener("submit", async (e) => {
     $("input").value = "";
     chips = [];
     showChips();
-    chat.title ??= (quote ? `${text} “${quote}”` : text).slice(0, 80);
+    chat.title ??= (quote ? `${text} “${quote}”`.trim() : text || added[0].name).slice(0, 80);
     log("user", [quote && `“${quote.length > 300 ? `${quote.slice(0, 300)}…` : quote}”`, text, added.length && `📎 ${added.map((f) => f.name).join(", ")}`].filter(Boolean).join("\n\n"));
     const error = await runTask({ text: quote ? `${text}\n\n<selected_text>\n${quote.replace(/<(?=\/?\s*(selected_text|context))/gi, "‹")}\n</selected_text>` : text, url: tab.url, images, files: added.map((f) => f.name), voice: !!voice });
     if (chat !== mine) return;
@@ -814,7 +815,7 @@ $("new").addEventListener("click", () => {
 });
 $("mic").addEventListener("click", () => (voice ? stopVoice() : startVoice()));
 $("input").addEventListener("input", () => { if (voice) stopVoice(); }); // typing takes over
-for (const [id, value] of [["auto", "checked"], ["model", "value"], ["volume", "value"], ["language", "value"]]) $(id).addEventListener("change", () => browser.storage.local.set({ [id]: $(id)[value] }));
+for (const [id, value] of [["auto", "checked"], ["model", "value"], ["effort", "value"], ["volume", "value"], ["language", "value"]]) $(id).addEventListener("change", () => browser.storage.local.set({ [id]: $(id)[value] }));
 $("volume").addEventListener("change", bing); // hear what was chosen
 browser.notifications.onClicked.addListener(async (id) => {
   const { id: win } = await browser.windows.getCurrent();
@@ -850,10 +851,11 @@ browser.storage.local.onChanged.addListener((c) => { if (c.language) showLanguag
 
 (async () => {
   await showLanguage();
-  const { auto, model, volume, chats = [], limits: saved } = await browser.storage.local.get(["auto", "model", "volume", "limits", "chats"]);
+  const { auto, model, effort, volume, chats = [], limits: saved } = await browser.storage.local.get(["auto", "model", "effort", "volume", "limits", "chats"]);
   $("auto").checked = auto === true;
   $("mic").hidden = !window.SpeechRecognition; // older browsers
   $("model").value = model ?? "";
+  $("effort").value = effort ?? "";
   $("volume").value = volume ?? "50";
   limits = saved ?? {};
   showLimits();

@@ -225,6 +225,13 @@ def main():
         sent = m.js("const [t] = (window.wrappedJSObject ?? window).posted; const b = await createImageBitmap(new Blob([Uint8Array.fromBase64(t.images[0].data)])); return [t.files, t.images.length, t.images[0].type, b.width, b.height, document.querySelectorAll('#chips > div').length]")
         assert sent[:3] == [["not.txt", "belge.pdf", "image.png"], 1, "image/webp"] and 1566 < sent[3] <= 1568 and 520 < sent[4] < 524 and sent[5] == 0, sent
 
+        # A picture alone is enough; nothing at all is not.
+        m.js(attach, ["tek.png", "image/png", b64(png(30, 10))])
+        alone = m.js("""const w = window.wrappedJSObject ?? window, $ = id => document.getElementById(id), nap = t => new Promise(r => setTimeout(r, t));
+          w.posted = []; w.calls = []; $('input').value = ''; $('form').requestSubmit(); await nap(100); while (!$('stop').hidden) await nap(50);
+          const [t] = w.posted; $('form').requestSubmit(); await nap(200); return [w.posted.length, t.text, t.files, t.images.length, $('input').required];""")
+        assert alone == [1, "", ["tek.png"], 1, True], alone
+
         # Harmless steps run without questions once the site is approved.
         res, asked = task(["fill", {"ref": ref(text, "Mesaj"), "text": "selam"}], ["fill", {"ref": ref(text, "Renk"), "text": "Yeşil"}],
                           ["fill", {"ref": ref(text, "Not"), "text": "yeni not"}], ["click", {"ref": ref(text, "Göster")}], ["screenshot", {}])
@@ -411,19 +418,19 @@ Son: https://ornek.test/b."""
         sid = "11111111-2222-4333-8444-555555555555"
         limits = {"five_hour": {"utilization": 0.47, "resetsAt": time.time() + 3600}, "seven_day": {"utilization": 0.86, "resetsAt": time.time() + 9e5}}
         out = m.js("""const w = window.wrappedJSObject ?? window, $ = id => document.getElementById(id), nap = t => new Promise(r => setTimeout(r, t));
-          $('model').value = 'haiku'; $('model').dispatchEvent(new Event('change')); w.posted = []; w.notes = []; w.focused = false; w.bings = 0;
+          $('model').value = 'haiku'; $('model').dispatchEvent(new Event('change')); $('effort').value = 'low'; $('effort').dispatchEvent(new Event('change')); w.posted = []; w.notes = []; w.focused = false; w.bings = 0;
           w.calls = [{ type: 'session', id: a[1] }, { type: 'delta', text: a[0].slice(0, 50) }, { type: 'delta', text: a[0].slice(50, 90) }, ['wait', { seconds: 1 }], { type: 'text', text: a[0] }, { type: 'limits', windows: a[2] }];
           $('input').value = 'Fiyatlar'; $('form').requestSubmit(); await nap(50);
           let early; while (!early && !$('stop').hidden) { await nap(20); if (!document.querySelector('.claude table')) early = document.querySelector('.claude h3')?.textContent; }
           while (!$('stop').hidden) await nap(50); await nap(300);
           const c = document.querySelector('.claude');
-          return [early, document.querySelectorAll('.claude').length, c.innerHTML, [...document.querySelectorAll('#limits > div')].map(d => d.textContent.replace(/Sıfırlanma: .*  /, '|')).join(' '), $('usage').className,  w.posted[0].model, w.notes, $('ring').style.strokeDasharray, w.bings];""", reply, sid, limits)
+          return [early, document.querySelectorAll('.claude').length, c.innerHTML, [...document.querySelectorAll('#limits > div')].map(d => d.textContent.replace(/Sıfırlanma: .*  /, '|')).join(' '), $('usage').className,  `${w.posted[0].model} ${w.posted[0].effort}`, w.notes, $('ring').style.strokeDasharray, w.bings];""", reply, sid, limits)
         print(out[2])
         assert out[0] == "Başlık" and out[1] == 1 and "<img" not in out[2] and 'href="javascript' not in out[2], out
         for part in ["<h3>Başlık</h3>", "<strong>Kalın</strong> ve <em>eğik</em> <code>kod</code>", 'href="https://ornek.test/a"', "2 * 3 * 4", "<li>bir<ul><li>iç</li></ul></li><li>iki</li>", '<ol start="1"><li>ilk</li><li>ikinci</li></ol>',
                      "<th>Fiyat</th>", "<td><strong>5</strong></td>", "<pre><code>a &lt; b | c</code></pre>", 'href="https://ornek.test/b"']:
             assert part in out[2], part
-        assert out[3:] == ["5 saatlik sınır|%47 Haftalık|%86", "high", "haiku", ["Claude bitirdi"], "47px, 100px", 1], out[3:]
+        assert out[3:] == ["5 saatlik sınır|%47 Haftalık|%86", "high", "haiku low", ["Claude bitirdi"], "47px, 100px", 1], out[3:]
         if shot:
             for scheme in ("light", "dark"):
                 m("WebDriver:SetWindowRect", width=430, height=900)
@@ -437,7 +444,7 @@ Son: https://ornek.test/b."""
           return [empty, titles, $('log').innerText.includes('Elma'), $('history').open, w.posted[0].session];""")
         assert fresh == [True, ["Fiyatlar"], True, False, sid], fresh
         m("WebDriver:Refresh"); time.sleep(1)  # closing and opening the sidebar
-        assert m.js("return [document.getElementById('log').innerText.includes('Elma'), document.getElementById('model').value]") == [True, "haiku"]
+        assert m.js("return [document.getElementById('log').innerText.includes('Elma'), document.getElementById('model').value, document.getElementById('effort').value]") == [True, "haiku", "low"]
         m.js("""const w = window.wrappedJSObject ?? window; w.posted = []; w.browser.notifications.create = () => {}; w.bing = () => {};
           w.browser.runtime.connectNative = () => { let f; return { onMessage: { addListener: g => { f = g; } }, onDisconnect: { addListener() {} }, disconnect() {}, postMessage(m) { w.posted.push(JSON.parse(JSON.stringify(m))); if (m.type === 'task') setTimeout(() => f({ type: 'done' })); } }; };""")
 

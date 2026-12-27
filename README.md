@@ -13,7 +13,7 @@ It runs through [Claude Code](https://code.claude.com/docs) on your own computer
 - **Reads what you see:** web pages, embedded frames, PDFs, and local files you have opened.
 - **Acts for you:** clicks, fills in fields, scrolls, drags, uploads files you attached, and opens and switches tabs.
 - **Searches the web** when the page is not enough.
-- **Takes files and pictures:** attach them or paste a screenshot.
+- **Takes files and pictures:** attach them or paste a screenshot, with or without a message.
 - **Right-click menu:** explain, translate or rewrite the selected text.
 - **Voice input:** you speak, Claude writes. Speech becomes text on your own computer.
 - **History:** past chats can be reopened, saved to a file or deleted.
@@ -102,7 +102,7 @@ First download **`claudeside.xpi`** from [Releases](../../releases/latest): righ
 
 ### Start using it
 
-Press **Alt+Shift+C** or the toolbar button. If the button is hidden, look in the extensions menu, right-click it and pin it to the toolbar. Open any web page and type, for example, *Summarize this page*. The settings button at the top of the sidebar changes the language.
+Press **Alt+Shift+C** or the toolbar button. If the button is hidden, look in the extensions menu, right-click it and pin it to the toolbar. Open any web page and type, for example, *Summarize this page*. The settings button at the top of the sidebar changes the language and how much effort Claude puts into its answers.
 
 ### If something does not work
 

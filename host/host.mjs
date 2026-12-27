@@ -159,7 +159,7 @@ function claudePath() {
   return found.find((p) => p.endsWith(".exe")) ?? found[0];
 }
 
-function runClaude({ text, url, images = [], files = [], model, session, voice }) {
+function runClaude({ text, url, images = [], files = [], model, effort, session, voice }) {
   stop();
   const env = { ...process.env, ZEN_CLAUDE_TOKEN: token, MCP_TOOL_TIMEOUT: "3600000", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" };
   // Use the subscription, never an API key that happens to be set.
@@ -176,6 +176,7 @@ function runClaude({ text, url, images = [], files = [], model, session, voice }
       }),
       "--allowedTools", "mcp__zen,WebSearch", "--permission-mode", "dontAsk", "--max-turns", "100",
       ...(["opus", "sonnet", "haiku"].includes(model) ? ["--model", model] : []),
+      ...(["low", "medium", "high", "xhigh", "max"].includes(effort) ? ["--effort", effort] : []),
       ...(isSession(session) ? ["--resume", session] : []),
     ], { env, cwd: HERE, windowsHide: true });
   } catch {

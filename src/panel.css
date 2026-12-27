@@ -88,8 +88,8 @@ label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: 
 #settingsBox { position: fixed; inset: 46px auto auto; inset-inline-end: 12px; margin: 0; padding: 12px 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 24px #0004; }
 #settingsBox label { flex-direction: column; align-items: start; }
 #settingsBox label + label { margin-top: 12px; }
-#volume, #language { width: 150px; }
-#language { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; }
+#volume, #language, #effort { width: 150px; }
+#language, #effort { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; }
 #right { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
 #mic { padding: 6px; color: var(--muted); }
 #mic:hover:enabled { background: var(--bubble); color: var(--text); }

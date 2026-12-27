@@ -351,6 +351,13 @@ def main():
         for unknown in ("Uygula", "Takip et"):  # asked once
             res, asked = task(*[["click", {"ref": ref(trap, unknown)}]] * 2, answers=["yes"])
             assert len(asked) == 1 and not res[1][0], (unknown, res, asked)
+        # "Allow all on this site" covers the other unknown buttons there until the next chat, but never a risky one.
+        m.js("document.getElementById('new').click(); await new Promise(r => setTimeout(r, 200))")
+        res, asked = task(*[["click", {"ref": ref(trap, b)}] for b in ("Uygula", "Takip et", "Hemen Al")], answers=["always", "no"])
+        assert len(asked) == 2 and "Hemen Al" in asked[1] and [r[0] for r in res] == [False, False, True] and m.js("return document.getElementById('always').hidden"), (res, asked)
+        m.js("document.getElementById('new').click(); await new Promise(r => setTimeout(r, 200))")
+        (res,), asked = task(["click", {"ref": ref(trap, "Takip et")}], answers=["no"])
+        assert len(asked) == 1, asked
         (res,), asked = task(["click", {"ref": ref(trap, "Daha fazla göster")}])
         assert not asked and not res[0], (res, asked)
         for text_, answers in (("okuduğum bilgi", ["no"]), ("okuduğum bilgi", ["yes"]), ("4111-1111-1111-1111", [])):

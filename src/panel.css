@@ -60,7 +60,8 @@ textarea:not(:placeholder-shown) { unicode-bidi: plaintext; }
 #ask { margin: 0 12px 10px; padding: 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; max-height: 45vh; overflow-y: auto; }
 #ask p { margin: 6px 0 12px; font-size: 13px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 #yes { background: var(--text); color: var(--bg); }
-#no { border: 1px solid var(--line); }
+#no, #always { border: 1px solid var(--line); }
+#ask button { margin-block: 2px; }
 
 #history { width: calc(100% - 24px); max-height: 80vh; padding: 14px; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 14px; }
 #history::backdrop { background: #0006; }

@@ -8,7 +8,7 @@ let allowed = new Set(); // sites the user also approved for clicking and typing
 let tabId; // the working tab
 let frames = [{ frameId: 0 }]; // frames read so far; refs of frame i start at i * FRAME_REFS, so a frame keeps its place
 let shotScale = 1; // size of the last screenshot relative to the page
-let approvedButtons = new Set(); // "site|button" the user said yes to in this chat, for buttons that are merely unknown
+let approvedButtons = new Set(); // "site|button", or a whole site, the user said yes to in this chat, for buttons that are merely unknown
 let known = new Set(); // addresses that came from the user, a page or a search, so Claude cannot have put anything into them
 let ownTabs = new Set(); // tabs Claude opened
 let tabsAllowed = false; // may Claude see the list of open tabs?
@@ -183,17 +183,21 @@ function listen() {
 
 // ---------- approvals ----------
 
-function ask(title, text) {
+// always: also offer "all on this site"; the promise gives true when that was chosen.
+function ask(title, text, always = false) {
   $("askTitle").textContent = title;
   $("askText").textContent = text;
+  $("always").hidden = !always;
+  $("always").title = t("alwaysHint");
   $("ask").hidden = false;
   $("working").hidden = true;
   bing(); // in a spoken conversation too only a click counts as a yes: a video could say it
   notify(t("waiting"), title);
   const { signal } = abort;
   return new Promise((resolve, reject) => {
-    const done = (fn, value) => { $("ask").hidden = true; $("working").hidden = false; $("yes").onclick = $("no").onclick = null; fn(value); };
-    $("yes").onclick = () => done(resolve);
+    const done = (fn, value) => { $("ask").hidden = true; $("working").hidden = false; $("yes").onclick = $("always").onclick = $("no").onclick = null; fn(value); };
+    $("yes").onclick = () => done(resolve, false);
+    $("always").onclick = () => done(resolve, true);
     $("no").onclick = () => done(reject, new Error("The user denied this step."));
     signal.addEventListener("abort", () => done(reject, signal.reason), { once: true });
   });
@@ -501,9 +505,9 @@ async function runTool(name, input) {
     const button = `${site}|${label}`;
     return marked(async () => {
       if (href) await allowSite(href);
-      if (risky || (unknown && !approvedButtons.has(button))) {
-        await ask(t("askClick"), `${label}\n\n${site}`);
-        if (!risky) approvedButtons.add(button);
+      if (risky || (unknown && !approvedButtons.has(button) && !approvedButtons.has(site))) {
+        const all = await ask(t("askClick"), `${label}\n\n${site}`, !risky);
+        if (!risky) approvedButtons.add(all ? site : button);
       }
       log("step", t("stepClick", label));
       return `${await act("click", { label, point: at, double: input.double === true })}. ${await settle()}`;

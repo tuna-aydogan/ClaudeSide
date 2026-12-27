@@ -137,7 +137,7 @@ An assistant that can act in your browser is a real risk. The main danger is **p
 |---|---|
 | **Each site is asked about** | Sending a message lets Claude read the page you are on. Clicking or writing there, and every other site, needs your approval once per chat. |
 | **Risky steps are always asked about** | Buying, paying, sending, deleting, closing an account, or answering "Yes" or "Continue", in eight languages. Submitting a form that is not a search, uploading a file and most keys are asked about too. |
-| **Unknown buttons are asked about** | A button that is not known to be harmless is asked about once per site and chat. |
+| **Unknown buttons are asked about** | A button that is not known to be harmless is asked about once per site and chat. You can choose **Allow all on this site** for the rest of the chat; risky steps are still asked about. |
 | **Protection against leaks** | With "Don't ask about sites" on, browsing and reading go without questions. You are still asked before Claude first writes on a site, and before it opens an address it made up itself. |
 | **Private fields** | Password, card, security code, IBAN and one-time code fields that are recognised are not read or filled in, and are blurred in screenshots. Card numbers in page text are hidden. |
 | **Only clicks approve** | A spoken "yes" does not count, because a video could say it. |

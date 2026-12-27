@@ -35,6 +35,17 @@
   <ul id="chats"></ul>
   <form method="dialog"><button data-t="close"></button></form>
 </dialog>
+<dialog id="freeBox" aria-labelledby="freeTitle">
+  <strong id="freeTitle" data-t="freeTitle"></strong>
+  <p data-t="freeDoes"></p>
+  <p data-t="freeRisk"></p>
+  <p data-t="freeAvoid"></p>
+  <form method="dialog">
+    <label><input id="freeAccept" type="checkbox" required> <span data-t="freeAccept"></span></label>
+    <button id="freeOn" value="on" data-t="freeOn"></button>
+    <button value="" formnovalidate data-t="cancel"></button>
+  </form>
+</dialog>
 <div id="voice" hidden>
   <span id="voiceState" role="status"></span>
 </div>
@@ -46,6 +57,7 @@
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 9.5l-5.6 5.6a3.4 3.4 0 0 1-4.8-4.8l6-6a2.3 2.3 0 0 1 3.2 3.2l-5.9 5.9a1.1 1.1 0 0 1-1.6-1.6l5.2-5.2"/></svg>
   </button>
   <label id="autoLabel"><input id="auto" type="checkbox"> <span data-t="auto"></span></label>
+  <label id="freeLabel"><input id="free" type="checkbox"> <span data-t="free"></span></label>
   <div id="right">
     <button id="mic" type="button">
       <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="3" width="5" height="9" rx="2.5"/><path d="M4.5 10a5.5 5.5 0 0 0 11 0M10 15.5V18"/></svg>

@@ -365,6 +365,21 @@ def main():
         m.js("document.getElementById('new').click(); await new Promise(r => setTimeout(r, 200))")
         (res,), asked = task(["click", {"ref": ref(trap, "Takip et")}], answers=["no"])
         assert len(asked) == 1, asked
+        # "Never ask": on only after accepting the warning, then even risky buttons go without a question; off with one click.
+        toggle = """const $ = id => document.getElementById(id), nap = () => new Promise(r => setTimeout(r, 200)); $('free').click(); await nap();
+          const seen = [$('freeBox').open, $('free').checked];
+          for (const step of a) { if (step === 'accept') $('freeAccept').click(); else (step === 'on' ? $('freeOn') : document.querySelector('#freeBox [formnovalidate]')).click(); await nap(); seen.push($('freeBox').open, $('free').checked); }
+          return seen;"""
+        assert m.js(toggle, "on", "cancel") == [True, False, True, False, False, False]
+        (res,), asked = task(["click", {"ref": ref(trap, "Hemen Al")}], answers=["no"])
+        assert len(asked) == 1 and res[0], (res, asked)
+        assert m.js(toggle, "accept", "on") == [True, False, True, False, False, True]
+        res, asked = task(["click", {"ref": ref(trap, "Hemen Al")}], ["click", {"ref": ref(trap, "Takip et")}])
+        assert not asked and not res[0][0] and not res[1][0], (res, asked)
+        assert m.js("const w = window.wrappedJSObject ?? window; return [w.posted.find(p => p.type === 'task').text.includes('approval questions off'), (await browser.storage.local.get('free')).free]") == [True, True]
+        assert m.js(toggle) == [False, False]
+        (res,), asked = task(["click", {"ref": ref(trap, "Hemen Al")}], answers=["no"])
+        assert len(asked) == 1 and res[0] and not m.js("return (window.wrappedJSObject ?? window).posted.find(p => p.type === 'task').text.includes('approval')"), (res, asked)
         (res,), asked = task(["click", {"ref": ref(trap, "Daha fazla göster")}])
         assert not asked and not res[0], (res, asked)
         for text_, answers in (("okuduğum bilgi", ["no"]), ("okuduğum bilgi", ["yes"]), ("4111-1111-1111-1111", [])):
@@ -444,7 +459,8 @@ Son: https://ornek.test/b."""
           return [empty, titles, $('log').innerText.includes('Elma'), $('history').open, w.posted[0].session];""")
         assert fresh == [True, ["Fiyatlar"], True, False, sid], fresh
         m("WebDriver:Refresh"); time.sleep(1)  # closing and opening the sidebar
-        assert m.js("return [document.getElementById('log').innerText.includes('Elma'), document.getElementById('model').value, document.getElementById('effort').value]") == [True, "haiku", "low"]
+        back = m.js("for (let i = 0; i < 40 && !document.getElementById('log').children.length; i++) await new Promise(r => setTimeout(r, 100)); return [document.getElementById('log').innerText.includes('Elma'), document.getElementById('model').value, document.getElementById('effort').value]")
+        assert back == [True, "haiku", "low"], back
         m.js("""const w = window.wrappedJSObject ?? window; w.posted = []; w.browser.notifications.create = () => {}; w.bing = () => {};
           w.browser.runtime.connectNative = () => { let f; return { onMessage: { addListener: g => { f = g; } }, onDisconnect: { addListener() {} }, disconnect() {}, postMessage(m) { w.posted.push(JSON.parse(JSON.stringify(m))); if (m.type === 'task') setTimeout(() => f({ type: 'done' })); } }; };""")
 
@@ -502,11 +518,11 @@ Son: https://ornek.test/b."""
           const left = document.querySelectorAll('#chats li').length; $('history').close(); return [left, w.posted.filter(m => m.type === 'forget').map(m => m.session), $('log').children.length];""")
         assert gone == [0, [sid], 0], gone
 
-        # The "do not ask about sites" box is remembered, on and off.
+        # The "do not ask about sites" and "never ask" boxes are remembered, on and off.
         for want in (True, False):
-            m.js("const c = document.getElementById('auto'); if (c.checked !== a[0]) c.click(); await new Promise(r => setTimeout(r, 200))", want)
+            m.js("const c = document.getElementById('auto'); if (c.checked !== a[0]) c.click(); await browser.storage.local.set({ free: a[0] }); await new Promise(r => setTimeout(r, 200))", want)
             m("WebDriver:Refresh")
-            assert m.js("await new Promise(r => setTimeout(r, 500)); return document.getElementById('auto').checked") is want
+            assert m.js("await new Promise(r => setTimeout(r, 500)); return [document.getElementById('auto').checked, document.getElementById('free').checked]") == [want, want]
         # So is the loudness of the sound; at 0 nothing is played at all.
         for want, played in (("0", []), ("100", [0.4, 0.4])):
             got = m.js("""const w = window.wrappedJSObject ?? window, v = document.getElementById('volume'), out = [], real = w.AudioParam.prototype.linearRampToValueAtTime;

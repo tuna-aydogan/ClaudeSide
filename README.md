@@ -139,6 +139,7 @@ An assistant that can act in your browser is a real risk. The main danger is **p
 | **Risky steps are always asked about** | Buying, paying, sending, deleting, closing an account, or answering "Yes" or "Continue", in eight languages. Submitting a form that is not a search, uploading a file and most keys are asked about too. |
 | **Unknown buttons are asked about** | A button that is not known to be harmless is asked about once per site and chat. You can choose **Allow all on this site** for the rest of the chat; risky steps are still asked about. |
 | **Protection against leaks** | With "Don't ask about sites" on, browsing and reading go without questions. You are still asked before Claude first writes on a site, and before it opens an address it made up itself. |
+| **"Never ask" is your own choice** | It is off at first. Switching it on shows a warning you have to accept. After that **the questions above are gone**, for buying, sending and deleting too: Claude is only told to check with you first, and nothing enforces that. Private fields stay blocked. |
 | **Private fields** | Password, card, security code, IBAN and one-time code fields that are recognised are not read or filled in, and are blurred in screenshots. Card numbers in page text are hidden. |
 | **Only clicks approve** | A spoken "yes" does not count, because a video could say it. |
 | **No access to your computer** | Claude Code runs with its own tools switched off, except web search. It gets no shell and no files, apart from those you attach and PDFs you have open. If other tools turn out to be on, the task stops. |
@@ -150,7 +151,7 @@ An assistant that can act in your browser is a real risk. The main danger is **p
 - A button with an innocent name can still do something else. **Read each question before you allow it.**
 - Recognition works on words and patterns. A field or button with unusual wording can be missed.
 - Card numbers shown as plain text or in a picture are visible in screenshots, and numbers inside attached files and PDFs are not hidden.
-- No measure stops prompt injection completely.
+- No measure stops prompt injection completely. With "Never ask" on, a page that tricks Claude meets no question from the extension at all.
 
 **Do not use it on banking, trading or crypto sites, or with accounts you cannot afford to lose.**
 

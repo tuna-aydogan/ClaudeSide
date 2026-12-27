@@ -185,6 +185,7 @@ function listen() {
 
 // always: also offer "all on this site"; the promise gives true when that was chosen.
 function ask(title, text, always = false) {
+  if (abort.free && $("free").checked) return false; // every question comes through here
   $("askTitle").textContent = title;
   $("askText").textContent = text;
   $("always").hidden = !always;
@@ -749,6 +750,11 @@ function showLimits() {
   $("usage").title = $("usage").ariaLabel = rows.length ? t("usage", percent(n), percent(used(limits.seven_day))) : t("limits");
 }
 
+// Sent with the message while "Never ask" is on. This is only a request to Claude; no code enforces it.
+const FREE = `<context added by the extension>
+The user switched all approval questions off, so the extension no longer stops any step. Work without asking about ordinary steps. But before you pay or order, send or publish something to other people, delete something, or change an account, stop and ask in the chat, unless the user's own message asked for exactly that step.
+</context>`;
+
 function setBusy(busy) {
   $("input").disabled = $("send").disabled = $("attach").disabled = busy;
   $("mic").disabled = busy && !voice;
@@ -763,6 +769,7 @@ $("form").addEventListener("submit", async (e) => {
   if ((!text && !chips.length) || abort) return;
   const mine = chat, sent = chips;
   const task = (abort = new AbortController());
+  task.free = $("free").checked; // Claude is told with the message, so ticking the box later counts from the next one
   setBusy(true);
   if (voice) { hush(); voiceState(t("thinking")); } // also when it was sent by hand while listening
   try {
@@ -780,7 +787,8 @@ $("form").addEventListener("submit", async (e) => {
     showChips();
     chat.title ??= (quote ? `${text} “${quote}”`.trim() : text || added[0].name).slice(0, 80);
     log("user", [quote && `“${quote.length > 300 ? `${quote.slice(0, 300)}…` : quote}”`, text, added.length && `📎 ${added.map((f) => f.name).join(", ")}`].filter(Boolean).join("\n\n"));
-    const error = await runTask({ text: quote ? `${text}\n\n<selected_text>\n${quote.replace(/<(?=\/?\s*(selected_text|context))/gi, "‹")}\n</selected_text>` : text, url: tab.url, images, files: added.map((f) => f.name), voice: !!voice });
+    const said = quote ? `${text}\n\n<selected_text>\n${quote.replace(/<(?=\/?\s*(selected_text|context))/gi, "‹")}\n</selected_text>` : text;
+    const error = await runTask({ text: task.free ? `${said}\n\n${FREE}` : said, url: tab.url, images, files: added.map((f) => f.name), voice: !!voice });
     if (chat !== mine) return;
     endLive();
     if (error) log("error", error);
@@ -816,6 +824,15 @@ $("new").addEventListener("click", () => {
 $("mic").addEventListener("click", () => (voice ? stopVoice() : startVoice()));
 $("input").addEventListener("input", () => { if (voice) stopVoice(); }); // typing takes over
 for (const [id, value] of [["auto", "checked"], ["model", "value"], ["effort", "value"], ["volume", "value"], ["language", "value"]]) $(id).addEventListener("change", () => browser.storage.local.set({ [id]: $(id)[value] }));
+// "Never ask" is switched on only in the box with the warning, off with one click, in all windows.
+$("free").addEventListener("click", (e) => {
+  if (!$("free").checked) return browser.storage.local.set({ free: false });
+  e.preventDefault();
+  $("freeBox").querySelector("form").reset();
+  $("freeBox").returnValue = "";
+  $("freeBox").showModal();
+});
+$("freeBox").addEventListener("close", () => { if ($("freeBox").returnValue === "on") browser.storage.local.set({ free: true }); });
 $("volume").addEventListener("change", bing); // hear what was chosen
 browser.notifications.onClicked.addListener(async (id) => {
   const { id: win } = await browser.windows.getCurrent();
@@ -842,17 +859,22 @@ async function showLanguage() {
   $("input").placeholder = t("placeholder");
   $("input").ariaLabel = t("message");
   $("autoLabel").title = t("autoHint");
+  $("freeLabel").title = t("freeHint");
   $("language").value = lang;
   stopVoice(); // it listens for the old language
   showLimits();
 }
 $("language").append(...Object.entries(LANGUAGES).map(([id, [name]]) => new Option(name, id)));
-browser.storage.local.onChanged.addListener((c) => { if (c.language) showLanguage(); });
+browser.storage.local.onChanged.addListener((c) => {
+  if (c.language) showLanguage();
+  if (c.free) $("free").checked = c.free.newValue === true;
+});
 
 (async () => {
   await showLanguage();
-  const { auto, model, effort, volume, chats = [], limits: saved } = await browser.storage.local.get(["auto", "model", "effort", "volume", "limits", "chats"]);
+  const { auto, free, model, effort, volume, chats = [], limits: saved } = await browser.storage.local.get(["auto", "free", "model", "effort", "volume", "limits", "chats"]);
   $("auto").checked = auto === true;
+  $("free").checked = free === true;
   $("mic").hidden = !window.SpeechRecognition; // older browsers
   $("model").value = model ?? "";
   $("effort").value = effort ?? "";

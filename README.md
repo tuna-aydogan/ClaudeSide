@@ -84,21 +84,8 @@ It copies three small files to `%USERPROFILE%\.zen-claude` and adds one entry fo
 
 ### Step 6: Add the extension to Zen
 
-First download **`claudeside.xpi`** from [Releases](../../releases/latest): right-click it and choose **Save Link As…**. Then choose one of two ways.
-
-**To try it out** (it is gone when Zen closes):
-
-1. Type `about:debugging#/runtime/this-firefox` in Zen's address bar and press **Enter**.
-2. Choose **Load Temporary Add-on…** and pick `claudeside.xpi`.
-
-**To keep it:** the file is not signed by Mozilla yet, so Zen refuses it by default.
-
-> **This lowers your protection.** After this change, Zen accepts *any* unsigned extension you confirm. Only do it if you are careful about what you install, and set it back to `true` when you remove this extension.
-
-1. Type `about:config` in the address bar, press **Enter**, and accept the warning.
-2. Search for `xpinstall.signatures.required` and double-click it, so that it says `false`.
-3. Press **Ctrl+O**, pick `claudeside.xpi`, and choose **Add**.
-4. Close Zen completely and open it again.
+1. In Zen, open [ClaudeSide in Mozilla's add-on store](https://addons.mozilla.org/addon/claudeside/).
+2. Choose **Add to Firefox**, then **Add**. Zen is based on Firefox, so the button works there too.
 
 ### Start using it
 
@@ -112,8 +99,7 @@ Press **Alt+Shift+C** or the toolbar button. If the button is hidden, look in th
 | "The helper could not be reached" | Run `install.bat` again and restart Zen. |
 | "Claude Code was not found" | Repeat step 3, then restart Zen. |
 | It says you are not signed in, or it stopped because of an API key | Repeat step 4 and choose the subscription. |
-| Zen says the extension could not be verified | See "To keep it" in step 6. |
-| The extension is gone after closing Zen | It was added temporarily. See "To keep it" in step 6. |
+| Zen says the extension could not be verified | Install it from the store, as in step 6, not from a downloaded file. |
 
 Still stuck? Open an [issue](../../issues) and add a screenshot, without private information in it.
 
@@ -121,7 +107,7 @@ Still stuck? Open an [issue](../../issues) and add a screenshot, without private
 
 **Voice** is optional. The first press on the microphone opens a setup page that asks Zen to download its speech model (about 785 MB).
 
-**Updating:** download the repository again, run `install.bat`, and open the new `.xpi` over the old one. Do not remove the old extension first, because that deletes your chats. Claude Code does not update itself when it was installed this way: run `winget upgrade Anthropic.ClaudeCode` now and then.
+**Updating:** Zen updates the extension by itself. The helper does not update itself: when a new version comes out, download the repository again and run `install.bat`. Do not remove the extension to update it, because that deletes your chats. If you once set `xpinstall.signatures.required` to `false` for ClaudeSide, install it from the store and set it back to `true`. Claude Code does not update itself when it was installed this way: run `winget upgrade Anthropic.ClaudeCode` now and then.
 
 **Removing:** remove the extension in `about:addons`, delete the folder `%USERPROFILE%\.zen-claude`, and run:
 

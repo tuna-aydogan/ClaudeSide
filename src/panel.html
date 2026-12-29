@@ -20,6 +20,21 @@
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
   </button>
 </header>
+<section id="start" aria-labelledby="startTitle" hidden>
+  <strong id="startTitle" data-t="startTitle"></strong>
+  <p data-t="startNeeds"></p>
+  <ol>
+    <li class="for-helper for-claude" data-t="startShell"></li>
+    <li class="for-helper for-claude"><span data-t="startPaste"></span>
+      <div class="for-helper"><code>winget install OpenJS.NodeJS.LTS</code><button type="button" class="copy" data-t="copy"></button></div>
+      <div class="for-helper for-claude"><code>winget install Anthropic.ClaudeCode</code><button type="button" class="copy" data-t="copy"></button></div>
+    </li>
+    <li class="for-helper"><a href="https://github.com/tuna-aydogan/ClaudeSide/archive/refs/heads/main.zip" target="_blank" rel="noreferrer" data-t="startDownload"></a> <span data-t="startHelper"></span></li>
+    <li class="for-helper for-claude"><span data-t="startRestart"></span> <button id="retry" type="button" data-t="retry"></button></li>
+    <li class="for-login"><button id="login" type="button" data-t="login"></button> <p data-t="loginHint"></p><p id="loginWaiting" role="status" data-t="loginWaiting" hidden></p></li>
+  </ol>
+  <a href="https://github.com/tuna-aydogan/ClaudeSide#installation" target="_blank" rel="noreferrer" data-t="guide"></a>
+</section>
 <main id="log" role="log" aria-live="polite"></main>
 <p id="working" data-t="working" hidden></p>
 <div id="ask" role="alertdialog" aria-labelledby="askTitle" aria-describedby="askText" hidden>
@@ -89,6 +104,7 @@
   </select></label>
   <label><span data-t="language"></span> <select id="language"></select></label>
   <label><span data-t="sound"></span> <input id="volume" type="range" min="0" max="100" step="10" value="50"></label>
+  <label id="apiKeyLabel" data-title="useKeyHint"><span><input id="apiKey" type="checkbox"> <span data-t="useKey"></span></span></label>
 </div>
 <footer data-t="footer"></footer>
 <script src="i18n.js"></script>

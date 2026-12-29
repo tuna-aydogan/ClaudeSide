@@ -542,9 +542,12 @@ async function runTool(name, input) {
 
 function connect() {
   const p = browser.runtime.connectNative("zen_claude");
+  let reached = false; // has the helper said anything yet?
   let queue = Promise.resolve(); // one page action at a time
   p.onMessage.addListener((msg) => {
     if (port !== p) return; // left over from an earlier chat
+    reached = true;
+    if (msg.type === "state") showStart(msg.missing);
     if (msg.type === "tool") queue = queue.then(() => answer(p, msg));
     if (msg.type === "file") filePiece(msg);
     if (msg.type === "found") learn(msg.text);
@@ -561,6 +564,7 @@ function connect() {
     if (port !== p) return;
     port = undefined;
     for (const [id] of waiting) filePiece({ id, error: "The helper stopped." });
+    if (!reached) showStart("helper");
     abort?.finish(t("noHelper", p.error?.message ?? "-"));
   });
   return p;
@@ -584,9 +588,33 @@ function runTask(message) {
   return new Promise((resolve) => {
     abort.finish = resolve;
     port ??= connect();
-    port.postMessage({ type: "task", model: $("model").value, effort: $("effort").value, session: chat.id, ...message });
+    port.postMessage({ type: "task", model: $("model").value, effort: $("effort").value, apiKey: $("apiKey").checked, session: chat.id, ...message });
   });
 }
+
+// ---------- first start: what is still missing on this computer ----------
+
+// missing: "helper", "claude", "login", or nothing
+async function showStart(missing) {
+  $("start").hidden = !missing;
+  $("start").dataset.missing = missing;
+  $("loginWaiting").hidden = true;
+  $("start").querySelector("ol").hidden = missing !== "login" && (await browser.runtime.getPlatformInfo()).os !== "win"; // the commands are for Windows
+}
+
+// The helper answers with a "state". One older than 0.17.0 does not answer, and nothing changes.
+function check(type = "check") {
+  port ??= connect();
+  port.postMessage({ type, apiKey: $("apiKey").checked });
+}
+
+$("retry").addEventListener("click", () => check());
+$("login").addEventListener("click", () => { check("login"); $("loginWaiting").hidden = false; });
+for (const button of document.querySelectorAll(".copy")) button.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+  button.textContent = t("copied");
+  setTimeout(() => { button.textContent = t("copy"); }, 2000);
+});
 
 // ---------- attachments ----------
 
@@ -794,7 +822,7 @@ $("form").addEventListener("submit", async (e) => {
     if (error) log("error", error);
     save();
     if (task.stopped) return;
-    if (error) stopVoice();
+    if (error) { stopVoice(); check(); } // perhaps the sign-in has run out
     bing();
     notify(t(error ? "halted" : "finished"), mine.title);
   } catch (err) { // for example a picture that cannot be opened
@@ -823,7 +851,7 @@ $("new").addEventListener("click", () => {
 });
 $("mic").addEventListener("click", () => (voice ? stopVoice() : startVoice()));
 $("input").addEventListener("input", () => { if (voice) stopVoice(); }); // typing takes over
-for (const [id, value] of [["auto", "checked"], ["model", "value"], ["effort", "value"], ["volume", "value"], ["language", "value"]]) $(id).addEventListener("change", () => browser.storage.local.set({ [id]: $(id)[value] }));
+for (const [id, value] of [["auto", "checked"], ["model", "value"], ["effort", "value"], ["volume", "value"], ["language", "value"], ["apiKey", "checked"]]) $(id).addEventListener("change", () => browser.storage.local.set({ [id]: $(id)[value] }));
 // "Never ask" is switched on only in the box with the warning, off with one click, in all windows.
 $("free").addEventListener("click", (e) => {
   if (!$("free").checked) return browser.storage.local.set({ free: false });
@@ -872,9 +900,10 @@ browser.storage.local.onChanged.addListener((c) => {
 
 (async () => {
   await showLanguage();
-  const { auto, free, model, effort, volume, chats = [], limits: saved } = await browser.storage.local.get(["auto", "free", "model", "effort", "volume", "limits", "chats"]);
+  const { auto, free, apiKey, model, effort, volume, chats = [], limits: saved } = await browser.storage.local.get(["auto", "free", "apiKey", "model", "effort", "volume", "limits", "chats"]);
   $("auto").checked = auto === true;
   $("free").checked = free === true;
+  $("apiKey").checked = apiKey === true;
   $("mic").hidden = !window.SpeechRecognition; // older browsers
   $("model").value = model ?? "";
   $("effort").value = effort ?? "";
@@ -885,6 +914,7 @@ browser.storage.local.onChanged.addListener((c) => {
   const last = (await browser.storage.session.get(key))[key];
   const open = chats.find((c) => c.id === last);
   if (open && !chat.log.length) openChat(open);
+  if (!chats.length && !abort) check(); // perhaps the first start
   browser.storage.session.onChanged.addListener((c) => { if (c.request?.newValue) takeRequest(); });
   takeRequest();
 })();

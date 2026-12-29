@@ -137,7 +137,9 @@ def main():
             return { onMessage: { addListener: f => { onMessage = f; } }, onDisconnect: { addListener() {} }, disconnect() {},
               postMessage(m) { w.posted.push(JSON.parse(JSON.stringify(m))); if (m.type === 'file') setTimeout(() => { if (!m.url.endsWith('.pdf')) return onMessage({ type: 'file', id: m.id, error: 'Not a PDF.' }); onMessage({ type: 'file', id: m.id, data: w.localPdf.slice(0, 40) }); onMessage({ type: 'file', id: m.id, data: w.localPdf.slice(40), last: true }); });
                 else if (m.type === 'task' || m.type === 'result') setTimeout(next); } };
-          };""", site, bool(os.environ.get("LIVE")), base64.b64encode(PDF).decode())
+          };
+          w.openChat(); // lets go of the real helper, which was asked at the start whether anything is missing
+          """, site, bool(os.environ.get("LIVE")), base64.b64encode(PDF).decode())
 
         if os.environ.get("LIVE"):
             out = m.js("""const $ = id => document.getElementById(id), asked = [];
@@ -184,6 +186,17 @@ def main():
             v = m.js("return document.querySelector(a[0])?.textContent", sel)
             m("WebDriver:SwitchToWindow", handle=panel)
             return v
+
+        # The setup screen shows only the steps that are missing, asks the helper to sign in, and goes away.
+        steps = m.js("""const w = window.wrappedJSObject ?? window, $ = id => document.getElementById(id), nap = () => new Promise(r => setTimeout(r, 200)), seen = [];
+          const real = w.browser.runtime.connectNative; let tell, gone, sent = [];
+          w.browser.runtime.connectNative = () => { const p = { onMessage: { addListener: f => { tell = f; } }, onDisconnect: { addListener: f => { gone = f; } }, disconnect() {}, postMessage: m => sent.push(m.type) }; return p; };
+          const look = async () => { await nap(); seen.push($('start').hidden ? '' : [...$('start').querySelectorAll('li, div')].filter(e => e.getClientRects().length).length + ($('login').getClientRects().length ? ' login' : '')); };
+          w.openChat(); await look(); w.check(); gone(); await look();
+          $('retry').click(); tell({ type: 'state', missing: 'claude' }); await look(); tell({ type: 'state', missing: 'login' }); await look();
+          $('login').click(); seen.push($('loginWaiting').hidden); tell({ type: 'state', missing: '' }); await look();
+          w.check(); gone(); await look(); w.browser.runtime.connectNative = real; w.showStart(); w.openChat(); return [seen, sent];""")
+        assert steps == [["", "6", "4", "1 login", False, "", ""], ["check", "check", "login", "check"]], steps
 
         # The page the user writes from is read without a question; clicking there needs a yes.
         (res,), asked = task(["read_page", {}])

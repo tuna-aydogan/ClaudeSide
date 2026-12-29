@@ -22,7 +22,7 @@ It runs through [Claude Code](https://code.claude.com/docs) on your own computer
 
 ## Installation
 
-It takes six steps. You do not need to know anything about programming.
+It takes six steps. You do not need to know anything about programming. The sidebar shows the same steps in short, so you can also start with step 6 and follow it from there.
 
 **You need:** Windows 10 or 11, the [Zen browser](https://zen-browser.app), and a paid Claude plan that includes Claude Code, such as Pro or Max. The free Claude plan does not work.
 
@@ -70,6 +70,8 @@ claude
 
 If you were already signed in, it does not ask. To change the account, type `/login` there.
 
+You can also leave this step out and press **Sign in to Claude** in the sidebar after step 6, which opens the same page.
+
 You type your password only on Claude's own page. This extension never sees it. You use your own account and your own plan's limits.
 
 ### Step 5: Install the helper
@@ -98,7 +100,8 @@ Press **Alt+Shift+C** or the toolbar button. If the button is hidden, look in th
 | `node` or `claude` is not recognized | Close PowerShell and open it again. If that does not help, repeat step 2 or 3. |
 | "The helper could not be reached" | Run `install.bat` again and restart Zen. |
 | "Claude Code was not found" | Repeat step 3, then restart Zen. |
-| It says you are not signed in, or it stopped because of an API key | Repeat step 4 and choose the subscription. |
+| It says you are not signed in | Press **Sign in to Claude** in the sidebar, or repeat step 4. |
+| It stopped because of an API key | Repeat step 4 and choose the subscription, or allow the key in the settings. |
 | Zen says the extension could not be verified | Install it from the store, as in step 6, not from a downloaded file. |
 
 Still stuck? Open an [issue](../../issues) and add a screenshot, without private information in it.
@@ -130,7 +133,7 @@ An assistant that can act in your browser is a real risk. The main danger is **p
 | **Only clicks approve** | A spoken "yes" does not count, because a video could say it. |
 | **No access to your computer** | Claude Code runs with its own tools switched off, except web search. It gets no shell and no files, apart from those you attach and PDFs you have open. If other tools turn out to be on, the task stops. |
 | **Closed to others** | The helper listens only on your own computer and requires a random key that changes each time it starts. |
-| **Your subscription only** | API keys in the environment are ignored, so there are no surprise bills. |
+| **Your subscription first** | API keys in the environment are ignored, so there are no surprise bills. If you want to use one, switch on **Use my API key** in the settings; it is billed separately. |
 
 ### What it cannot protect you from
 

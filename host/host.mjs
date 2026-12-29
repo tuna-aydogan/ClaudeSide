@@ -1,7 +1,7 @@
 // Bridge between the ClaudeSide sidebar (native messaging on stdin/stdout) and the Claude Code CLI,
 // which runs on the user's own subscription. Of its own tools Claude Code gets only WebSearch. The rest are the
 // browser tools below, served over a local MCP endpoint and carried out by the sidebar, which asks for approval.
-import { spawn, execFileSync } from "node:child_process";
+import { spawn, execFile, execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -45,7 +45,7 @@ const TOOLS = [
     ref: REF, text: { type: "string" }, submit: { type: "boolean", description: "Press Enter afterwards" },
   }, ["ref", "text"]),
   tool("press_key", "Press a key in the focused element or the page, for shortcuts the page itself handles.", {
-    key: { type: "string", description: 'For example "Escape", "ArrowDown", "Enter", "ctrl+k"' }, ref: { ...REF, description: "Focus this element first" },
+    key: { type: "string", description: 'For example "Escape", "ArrowDown", "Enter", "ctrl+k" ("meta+k" on macOS)' }, ref: { ...REF, description: "Focus this element first" },
   }, ["key"]),
   tool("scroll", "Scroll the page, or the scrollable area around an element, by almost one screen.", { direction: { type: "string", enum: ["up", "down"] }, ref: REF }, ["direction"]),
   tool("read_file", "Read a file the user attached to the chat (PDF or text).", { file: FILE, offset: { type: "integer", description: "Character offset, to continue a long file" } }, ["file"]),
@@ -81,11 +81,13 @@ process.stdin.on("data", (chunk) => {
     if (msg.type === "file") sendFile(msg);
     if (msg.type === "forget") forget(msg.session);
     if (msg.type === "stop") stop();
+    if (msg.type === "check") check(msg);
+    if (msg.type === "login") login(msg);
     if (msg.type === "result") { pending.get(msg.id)?.(msg); pending.delete(msg.id); }
   }
 });
 // The sidebar was closed or a new chat was started.
-process.stdin.on("end", () => { stop(); process.exit(0); });
+process.stdin.on("end", () => { stop(); signIn?.kill(); process.exit(0); });
 
 // A PDF the user opened from disk: the browser does not let the extension read it, so it comes from here, in pieces
 // because a message to the browser may be 1 MB at most.
@@ -156,15 +158,41 @@ function stop() {
 }
 
 function claudePath() {
+  if (process.platform !== "win32") return "claude"; // on the PATH that install.sh wrote into host.sh
   const found = execFileSync("where.exe", ["claude"], { encoding: "utf8" }).split(/\r?\n/);
   return found.find((p) => p.endsWith(".exe")) ?? found[0];
 }
 
-function runClaude({ text, url, images = [], files = [], model, effort, session, voice }) {
+// Use the subscription, never an API key that happens to be set, unless the user chose the key in the settings.
+function claudeEnv(apiKey) {
+  const env = { ...process.env };
+  for (const k of Object.keys(env)) if (k === "CLAUDECODE" || (!apiKey && /^(ANTHROPIC_|CLAUDE_CODE_USE_)/.test(k))) delete env[k];
+  return env;
+}
+
+// Tells the sidebar what is still missing on this computer: "claude", "login" or nothing.
+function check({ apiKey }) {
+  let path;
+  try { path = claudePath(); } catch { return send({ type: "state", missing: "claude" }); }
+  execFile(path, ["auth", "status"], { env: claudeEnv(apiKey), windowsHide: true }, (error, out) => {
+    if (error?.code === "ENOENT") return send({ type: "state", missing: "claude" });
+    try { send({ type: "state", missing: JSON.parse(out).loggedIn ? "" : "login" }); } catch {} // a Claude Code without this command: a task will tell
+  });
+}
+
+// Claude Code's own sign-in: it opens Anthropic's page in the default browser and keeps the result itself.
+let signIn;
+function login(msg) {
+  signIn?.kill();
+  let mine;
+  try { mine = signIn = spawn(claudePath(), ["auth", "login"], { env: claudeEnv(false), windowsHide: true, stdio: ["pipe", "ignore", "ignore"] }); } catch { return check(msg); }
+  mine.on("error", () => {}); // the close event follows
+  mine.on("close", () => { if (signIn === mine) { signIn = undefined; check(msg); } });
+}
+
+function runClaude({ text, url, images = [], files = [], model, effort, session, voice, apiKey }) {
   stop();
-  const env = { ...process.env, ZEN_CLAUDE_TOKEN: token, MCP_TOOL_TIMEOUT: "3600000", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" };
-  // Use the subscription, never an API key that happens to be set.
-  for (const k of Object.keys(env)) if (/^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDECODE$)/.test(k)) delete env[k];
+  const env = { ...claudeEnv(apiKey), ZEN_CLAUDE_TOKEN: token, MCP_TOOL_TIMEOUT: "3600000", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" };
 
   let mine;
   try {
@@ -192,7 +220,7 @@ function runClaude({ text, url, images = [], files = [], model, effort, session,
     send(msg);
   };
   const now = new Date().toLocaleString("en-GB", { dateStyle: "full", timeStyle: "short" });
-  const context = `<context added by the extension>\nLocal time: ${now} (${Intl.DateTimeFormat().resolvedOptions().timeZone})\nCurrent tab: ${url}${files.length ? `\nAttached files: ${JSON.stringify(files)}` : ""}${voice ? "\nThe user dictated this message: speech recognition may have misheard words. Ask if it matters and the meaning is unclear." : ""}\n</context>`;
+  const context = `<context added by the extension>\nLocal time: ${now} (${Intl.DateTimeFormat().resolvedOptions().timeZone})\nSystem: ${{ win32: "Windows", darwin: "macOS" }[process.platform] ?? "Linux"}\nCurrent tab: ${url}${files.length ? `\nAttached files: ${JSON.stringify(files)}` : ""}${voice ? "\nThe user dictated this message: speech recognition may have misheard words. Ask if it matters and the meaning is unclear." : ""}\n</context>`;
   mine.stdin.on("error", () => {}); // it closed early; the close event below tells why
   mine.stdin.end(JSON.stringify({ type: "user", message: { role: "user", content: [
     ...images.map((i) => ({ type: "image", source: { type: "base64", media_type: i.type, data: i.data } })),
@@ -204,7 +232,7 @@ function runClaude({ text, url, images = [], files = [], model, effort, session,
     rest = lines.pop();
     for (const line of lines) if (line.trim() && child === mine) onEvent(JSON.parse(line));
   });
-  mine.on("error", (e) => finish({ type: "error", text: e.message }));
+  mine.on("error", (e) => finish(e.code === "ENOENT" ? { type: "error", key: "noClaude", values: [] } : { type: "error", text: e.message }));
   mine.on("close", (code) => finish(stderr.trim() ? { type: "error", text: stderr.trim() } : { type: "error", key: "closed", values: [code] }));
 
   function onEvent(e) {
@@ -212,7 +240,7 @@ function runClaude({ text, url, images = [], files = [], model, effort, session,
     if (e.type === "system" && e.subtype === "init") {
       // Fail closed: a page must never reach a shell, files or the user's other connectors.
       const extra = e.tools.filter((t) => !t.startsWith("mcp__zen__") && t !== "WebSearch");
-      if (extra.length || e.apiKeySource !== "none") {
+      if (extra.length || (e.apiKeySource !== "none" && !apiKey)) {
         finish({ type: "error", key: extra.length ? "extraTools" : "apiKey", values: [extra.join(", ")] });
         stop();
       }
